@@ -5,15 +5,15 @@ const registerUser = async(req,res)=>{
 
     try{
         
-    //    if(!name || !email || !password || !age){
-    //       return res.status(400).json({
+       if(!name || !email || !password || !age){
+          return res.status(400).json({
 
-    //             success : false,
-    //             message: "user existssss",
-    //             data : error
-    //         })
-    //    }
-
+                success : false,
+                message: "user existssss",
+                data : error
+            })
+       }
+    
 
 
         const existinguser = await User.findOne({email})
@@ -49,7 +49,7 @@ const registerUser = async(req,res)=>{
     catch(error){
       res.status(500).json({
         success: false,
-        message : "Registration failed",
+        message : "Registration failed",     
         data:error
       })
 
