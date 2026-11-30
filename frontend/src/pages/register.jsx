@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { registerschema } from "../component/FormSchema/registerscheme";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import API from "../component/api";
 
 function Register() {
      const naviagte = useNavigate();
@@ -10,12 +11,29 @@ function Register() {
 
      });
     
-    function OnSubmit1(data){
-        console.log(data);
-        alert("register successs  .....");
-        naviagte("/login",{
-            state:data,
-        })
+    const  OnSubmit1 = async(data)=>{
+        // console.log(data);
+      try{
+       console.log(data);
+        //! to pass data from register to backend and to navigate => login page ...
+    const response = await API.post("/api/users/register",{
+        data
+    });
+    if(response.data.success===true){
+        naviagte("/login", console.log("success login..🥹🥹 "))
+    }
+       
+      }
+      catch(error){
+           console.log(error);
+      }
+
+
+
+        // alert("register successs  .....");
+        // naviagte("/login",{
+        //     state:data,
+        // })
 }
 
 
@@ -23,7 +41,7 @@ function Register() {
      <div className="min-h-screen flex items-center justify-center bg-slate-100 px-4">
       
      <form onSubmit={handleSubmit(OnSubmit1)} className="w-full max-w-md bg-blue-900 text-white p-5 rounded-xl shadow-md flex flex-col gap-2" >
-        <h1 className="text-lg font-semibold text-center mb-1" >OkOK REGISTRATION  PAGE</h1>
+        <h1 className="text-lg font-semibold text-center mb-1" > REGISTRATION  PAGE</h1>
 
      <input type="text" placeholder="enter you name " required className="w-full px-3 py-1.5 text-sm text-slate-900 placeholder-slate-400 bg-white rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-400" {...register("name")}/>
      <p>{errors.name?.message}</p>
