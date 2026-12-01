@@ -9,7 +9,7 @@ function Login(){
      const navigate = useNavigate();   
      const[logindata,setLogindata] = useState({
 
-     username :"",
+     email :"",
      password :"" });
 
    function handlesubmit(e){
@@ -43,7 +43,7 @@ function Login(){
   <form onSubmit={handlesubmit} className="bg-blue-900  rounded-lg flex flex-col items-center justify-center p-3 gap-2" >
      <h1>Login page</h1>
    
-    <input type="text" placeholder="you name " required name ="username" className="w-full px-3 py-1.5 rounded-lg border-2 text-slate-900 bg-white"  onChange={handlechange}/>
+    <input type="email" placeholder="you email " required name ="email" className="w-full px-3 py-1.5 rounded-lg border-2 text-slate-900 bg-white"  onChange={handlechange}/>
     <input type="password" placeholder="you password " required name ="password" className="w-full px-3 py-1.5 rounded-lg border-2 text-slate-900 bg-white" onChange={handlechange} />
     <button type="submit"  className="flex item-center justify-center rounded-lg border-3 bg-red-800  m-2">submit</button>
     <div>   </div>

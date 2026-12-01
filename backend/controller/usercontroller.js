@@ -1,26 +1,74 @@
 
 const User = require("../model/user")
 
+const loginUser = async(req,res)=>{
+  
+
+  try{
+
+     const {email,password}=req.body;
+     const user = await User.findOne({email });  //! chech email ?
+    if(!email){
+        return res.status(400).json({
+           success : false,
+           message : "No emial  "
+
+
+        });
+    }
+    const validpassword = await bcrypt.compare(password,user.password)
+    if(!validpassword){                            
+        return res.status(400).json({           //! chech password ?
+            success:false,
+            message:"no pasword is correct !!"
+        })
+    }
+   
+    res.status(200).json({
+        success:true,
+        message:"login succcess,,,,",
+        user:({
+            id:user._id,
+            name:user.name,
+            email:user.email,
+            password:user.password,
+            age:user.age
+        })
+    })
+
+  }
+  catch(error){
+
+
+
+
+    console.log(Response.data.user)
+  }
+    
+
+}
+
 const registerUser = async(req,res)=>{
 
     try{
         
-       if(!name || !email || !password || !age){
-          return res.status(400).json({
+        const{name,email,password,age} = req.body     // ! should use same variable name
 
-                success : false,
-                message: "user existssss",
-                data : error
-            })
-       }
+    //    if(!name || !email || !password || !age){
+    //       return res.status(400).json({
+
+    //             success : false,
+    //             message: "user existssss",
+               
+    //         })
+    //    }
     
 
+       
 
         const existinguser = await User.findOne({email})
-        console.log(existinguser) 
         if(existinguser){
             return res.status(409).json({
-
                 success : false,
                 message: "user existssss",
                 data : email
@@ -28,12 +76,13 @@ const registerUser = async(req,res)=>{
         }
 
 
-
-        const{name,email,password,age} = req.body     // ! should use same variable name  
+       const bcrypt = require("bcrypt")
+  const hashedpassword  = await bcrypt.hash(password,10)
+         
         const data =new User({
             name,
             email,
-            password,
+            password : hashedpassword,
             age
         })
 
@@ -47,6 +96,21 @@ const registerUser = async(req,res)=>{
     }
 
     catch(error){
+         if(error.code==="invalid passwrd "){
+            return res.status(400).json({
+                success:false,
+                message:"enter invalied "
+            })
+         }
+
+         if(error.code===1100){
+            return res.status(409).json({
+                success:false,
+                message:"email already exists"            })
+         }
+
+
+
       res.status(500).json({
         success: false,
         message : "Registration failed",     

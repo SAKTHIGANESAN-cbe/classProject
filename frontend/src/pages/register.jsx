@@ -5,22 +5,20 @@ import { useForm } from "react-hook-form";
 import API from "../component/api";
 
 function Register() {
-     const naviagte = useNavigate();
+     const navigate = useNavigate();
      const {register,handleSubmit,formState:{errors}} = useForm({
      resolver :zodResolver(registerschema)
 
      });
     
     const  OnSubmit1 = async(data)=>{
-        // console.log(data);
+       
       try{
        console.log(data);
         //! to pass data from register to backend and to navigate => login page ...
-    const response = await API.post("/api/users/register",{
-        data
-    });
+    const response = await API.post("/api/users/register", data);
     if(response.data.success===true){
-        naviagte("/login", console.log("success login..🥹🥹 "))
+        navigate("/login", console.log("success login..🥹🥹 "))
     }
        
       }
