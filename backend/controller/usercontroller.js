@@ -2,9 +2,9 @@
 const User = require("../model/user")
 
 const loginUser = async(req,res)=>{
-  
 
   try{
+      
 
      const {email,password}=req.body;
      const user = await User.findOne({email });  //! chech email ?
@@ -120,5 +120,25 @@ const registerUser = async(req,res)=>{
     }
 }
 
+  
+const getUser= async (req,res)=>{
+    try{
+        const users=await User.find().select("-password")
+        res.status(200).json({
+            success:true,
+            message:"data displayed successfully",
+            data: users
+        })
 
-module.exports = { registerUser }
+
+    }catch(error){
+        res.status(500).json({
+            success:false,
+            message:"data display failed",
+        })
+    }
+}
+
+
+
+module.exports = { registerUser,getUser }

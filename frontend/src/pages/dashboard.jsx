@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import API from "../component/api";
+import user from "../../../backend/model/user";
 function Dashboard(){
    const loaction = useLocation();
-   const[userdata,setUserdata] = useState("");
+//    const[userdata,setUserdata] = useState("");
     // function displaydata(){
     // setUserdata(loaction.state);
     // console.log(userdata)
@@ -21,14 +22,69 @@ function Dashboard(){
         console.log(response.data,"connected successs ");
 
     }
-
+const [userdata,setuserdata] = useState(); 
+        useEffect(() => {
+          
+        const getdata = async () =>{
+            try{
+                const response = await API.get("api/users/getusers")
+                if(response.data.seccess ===true){
+                    setUserdata(response.data.data)
+                }
+            }
+            catch(error){
+                console.error(error.response.data);
+            }
+            
+        };
+        
+         
+        }, []);
     return(
-       <> 
-       
-        {/* <button onClick={()=>setCheck(check+1)}> button </button> */}
-        <button onClick={checkendpoint}>button s</button>
+       <div> 
 
-        </>
+        
+        
+           
+       
+        <div>
+           <table>
+            <thead>
+
+            </thead>
+              <tbody>
+             {userdata.map((user, index) => (
+          <tr key={user._id ?? index}>
+          <td>{index + 1}</td>
+          <td>{user.age}</td>
+          <td>{user._id}</td>
+          <td>{user.name}</td>
+          </tr>
+            ))}                
+
+
+              </tbody>
+
+
+
+
+           </table>
+
+
+
+
+
+
+
+
+
+
+
+
+        </div>
+       
+
+        </div>
         
 
 
