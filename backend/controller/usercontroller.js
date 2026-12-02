@@ -1,4 +1,4 @@
-const User = require("../models/user")
+const User = require("../model/user")
 const bcrypt = require("bcrypt")
 const jwt = require("jsonwebtoken")
 const dotenv = require("dotenv")
@@ -8,15 +8,14 @@ const registerUser = async(req, res) =>{
     try{
         const { name, email, password, age} = req.body
 
-        // if(!name || !email || !password || !age){
-        //     return res.status(400).json({
-        //         success: false,
-        //         message: "all fields are required"
-        //     })
-        // }
+        if(!name || !email || !password || age === undefined){
+            return res.status(400).json({
+                success: false,
+                message: "all fields are required"
+            })
+        }
 
         const existinguser = await User.findOne({email})
-        console.log(existinguser)
         if(existinguser){
             return res.status(409).json({
                 success: false,
@@ -32,19 +31,22 @@ const registerUser = async(req, res) =>{
             password: hasedpassword,
             age
         })
-        console.log(data)
         await data.save()
-        console.log("after save")
 
-        res.status(200).json({
+        res.status(201).json({
             success: true,
             message: "Data stored successfully",
-            data: data
+            data: {
+                id: data._id,
+                name: data.name,
+                email: data.email,
+                age: data.age
+            }
         })
 
     }catch(error){
 
-        if(error.message === "validationError"){
+        if(error.name === "ValidationError"){
             return res.status(400).json({
                 success: false,
                 message: error.message
@@ -70,6 +72,18 @@ const registerUser = async(req, res) =>{
 const loginUser = async(req,res) => {
     try{
         const {email, password} = req.body;
+        if (!email || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "Email and password are required"
+            })
+        }
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({
+                success: false,
+                message: "JWT_SECRET is not configured"
+            })
+        }
     const user = await User.findOne({email})
     if(!user){
         return res.status(400).json({
@@ -95,8 +109,6 @@ const loginUser = async(req,res) => {
 process.env.JWT_SECRET,{
     expiresIn:"1d"
 })
-    console.log(token)
-
     res.status(200).json({
         success: true,
         message: "login success",

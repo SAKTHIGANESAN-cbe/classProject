@@ -16,7 +16,7 @@ import Register from "./pages/register";
 import AdminDashboard from "./pages/admin/adminDashboard";
 
 import Admin from "./pages/admin/adminlayout";
-import AdminDetails from "./pages/admin/AdminDetails";
+import AdminDetails from "./pages/admin/adminDetails";
 
 
 

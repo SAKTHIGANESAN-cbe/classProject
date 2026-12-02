@@ -1,19 +1,16 @@
 const express = require("express")
-
 const cors = require("cors")
-const app = express()
-
 const connectDB = require("./config/db")
-const dotenv = require("dotenv")                 // ! connect to data base => connectDb() 
+const dotenv = require("dotenv")
 dotenv.config()
-connectDB()
+
+const app = express()
 
 app.use(cors())
 app.use(express.json())
 
-
 const userRoutes = require("./routes/userRoutes")
-app.use("/api/users",userRoutes);                       // ? create route to connect it 
+app.use("/api/users", userRoutes)
 
 app.get("/api/get",(req,res)=>{
     res.status(200).json({
@@ -22,14 +19,21 @@ app.get("/api/get",(req,res)=>{
     })
 
 
-
-
 }) 
 
+const PORT = process.env.PORT || 5000
 
-app.listen(5000,()=>{                
-    console.log("port is running on 5000")
-    console.log("this is port ")
+if (require.main === module) {
+    connectDB()
+        .then(() => {
+            app.listen(PORT, () => {
+                console.log(`port is running on ${PORT}`)
+            })
+        })
+        .catch((error) => {
+            console.error("Database connection failed:", error.message)
+            process.exit(1)
+        })
+}
 
-
-})
+module.exports = app

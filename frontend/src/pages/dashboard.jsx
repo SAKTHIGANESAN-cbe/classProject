@@ -1,45 +1,30 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import API from "../component/api";
-import user from "../../../backend/model/user";
+
 function Dashboard(){
-   const loaction = useLocation();
-//    const[userdata,setUserdata] = useState("");
-    // function displaydata(){
-    // setUserdata(loaction.state);
-    // console.log(userdata)
-    // }
-    const [check,setCheck] = useState(0);
-    useEffect(()=>{
-        setUserdata(loaction.state);
-        console.log(userdata)
-    },[check]);
-    const checkendpoint = async ()=>{
+    const location = useLocation();
+    const [users, setUsers] = useState([]);
+    const [error, setError] = useState("");
 
-
-        const response = await API.get("/api/get");
-        console.log(response.data,"connected successs ");
-
-    }
-const [userdata,setuserdata] = useState(); 
-        useEffect(() => {
-          
-        const getdata = async () =>{
-            try{
-                const response = await API.get("api/get/getusers")
-                if(response.data.seccess ===true){
-                    setUserdata(response.data.data)
+    useEffect(() => {
+        const getdata = async () => {
+            try {
+                const response = await API.get("/api/users/getusers")
+                if (response.data.success === true) {
+                    setUsers(response.data.data)
                 }
+            } catch (requestError) {
+                setError(requestError.response?.data?.message || "Unable to fetch users")
             }
-            catch(error){
-                console.error(error.response.data);
-            }
-            
         };
-        
-         
-        }, []);
+        getdata();
+    }, []);
+
+    const userdata = location.state
     return(
        <div>
+           {userdata && <p>Welcome, {userdata.name}</p>}
            {error && <p role="alert">{error}</p>}
            <table>
             <thead>

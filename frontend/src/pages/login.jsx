@@ -1,30 +1,27 @@
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import API from "../component/api";
 
 
 function Login(){
     
         
-     const location = useLocation();  
      const navigate = useNavigate();   
      const[logindata,setLogindata] = useState({
 
      email :"",
      password :"" });
 
-   function handlesubmit(e){
+   async function handlesubmit(e){
     e.preventDefault();
-    const registerdata = location.state;
-    console.log("login page ... ",logindata);
-    if(logindata.username===registerdata?.name && logindata.password===registerdata?.password){
-      console.log(" print success...")
-      navigate("/dashboard",{
-        state:logindata
-      });
-      
-    }
-    else{
-    console.log("error")
+    try {
+      const response = await API.post("/api/users/login", logindata)
+      if (response.data.success) {
+        localStorage.setItem("token", response.data.token)
+        navigate("/dashboard", { state: response.data.user })
+      }
+    } catch (error) {
+      alert(error.response?.data?.message || "Login failed")
     }
    }
 
