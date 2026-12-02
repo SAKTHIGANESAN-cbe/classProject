@@ -1,145 +1,135 @@
+const User = require("../models/user")
+const bcrypt = require("bcrypt")
+const jwt = require("jsonwebtoken")
+const dotenv = require("dotenv")
+dotenv.config()
 
-const bcrypt = require("bcrypt");
-const User = require("../model/user")
-
-const loginUser = async(req,res)=>{
-
-  try{
-      
-
-     const {email,password}=req.body;
-     const user = await User.findOne({email });  //! chech email ?
-    if(!email){
-        return res.status(400).json({
-           success : false,
-           message : "No emial  "
-
-
-        });
-    }
-    const validpassword = await bcrypt.compare(password,user.password)
-    if(!validpassword){                            
-        return res.status(400).json({           //! chech password ?
-            success:false,
-            message:"no pasword is correct !!"
-        })
-    }
-   
-    res.status(200).json({
-        success:true,
-        message:"login succcess,,,,",
-        user:({
-            id:user._id,
-            name:user.name,
-            email:user.email,
-            password:user.password,
-            age:user.age
-        })
-    })
-
-  }
-  catch(error){
-
-
-
-
-    console.log(Response.data.user)
-  }
-    
-
-}
-
-const registerUser = async(req,res)=>{
-
+const registerUser = async(req, res) =>{
     try{
-        
-        const{name,email,password,age} = req.body     // ! should use same variable name
+        const { name, email, password, age} = req.body
 
-    //    if(!name || !email || !password || !age){
-    //       return res.status(400).json({
-
-    //             success : false,
-    //             message: "user existssss",
-               
-    //         })
-    //    }
-    
-
-       
+        // if(!name || !email || !password || !age){
+        //     return res.status(400).json({
+        //         success: false,
+        //         message: "all fields are required"
+        //     })
+        // }
 
         const existinguser = await User.findOne({email})
+        console.log(existinguser)
         if(existinguser){
-            return res.status(409).json({  
-                success : false,
-                message: "user existssss",
-                data : email
+            return res.status(409).json({
+                success: false,
+                message: "user already exists",
+                data: email
             })
         }
 
-
-       const bcrypt = require("bcrypt")
-  const hashedpassword  = await bcrypt.hash(password,10)
-         
-        const data =new User({
+        const hasedpassword = await bcrypt.hash(password, 10);
+        const data = new User({
             name,
             email,
-            password : hashedpassword,
+            password: hasedpassword,
             age
         })
+        console.log(data)
+        await data.save()
+        console.log("after save")
 
-        await data.save()              // ? to store data to mangodb 
         res.status(200).json({
-            success:true,
-            message : "Data stored successfully ,....",
-            data:data
+            success: true,
+            message: "Data stored successfully",
+            data: data
         })
-
-    }
-
-    catch(error){
-         if(error.code==="invalid passwrd "){
-            return res.status(400).json({               //! check error code status 
-                success:false,             
-                message:"enter invalied "
-            })
-         }
-
-         if(error.code===1100){
-            return res.status(409).json({
-                success:false,
-                message:"email already exists"            })
-         }
-
-
-
-      res.status(500).json({
-        success: false,
-        message : "Registration failed",     
-        data:error
-      })
-
-    }
-}
-
-  
-const getUser= async (req,res)=>{
-    try{
-        const users=await User.find().select("-password")
-        res.status(200).json({
-            success:true,
-            message:"data displayed successfully",
-            data: users
-        })
-
 
     }catch(error){
+
+        if(error.message === "validationError"){
+            return res.status(400).json({
+                success: false,
+                message: error.message
+            })
+        }
+
+        if(error.code === 11000){
+            return res.status(409).json({
+                success: false,
+                message: "Email already exists"
+            })
+        }
+
         res.status(500).json({
-            success:false,
-            message:"data display failed",
+            success: false,
+            message: "Registraiton failed",
+            data: error.message
         })
     }
 }
 
 
+const loginUser = async(req,res) => {
+    try{
+        const {email, password} = req.body;
+    const user = await User.findOne({email})
+    if(!user){
+        return res.status(400).json({
+            success: false,
+            message: "no user id found"
+        })
+    }
 
-module.exports = { registerUser,getUser }
+    const validpassword = await bcrypt.compare(
+        password, user.password
+    )
+
+    if(!validpassword){
+        return res.status(400).json({
+            success: false,
+            message: "password is wrong"
+        })
+    }
+   
+    const token = jwt.sign({id:user._id,
+        role:"user"
+    },
+process.env.JWT_SECRET,{
+    expiresIn:"1d"
+})
+    console.log(token)
+
+    res.status(200).json({
+        success: true,
+        message: "login success",
+        token: token,
+        user: {
+            id: user._id,
+            name: user.name,
+            email: user.email,
+            age: user.age
+        }
+    })
+    } catch(error){
+        res.status(500).json({
+            success:false,
+            message: error
+        })
+    }
+}
+
+const getusers = async(req,res) => {
+    try{
+        const users = await User.find().select("-password")
+        res.status(200).json({
+            success: true,
+            message: "data fetched",
+            data: users
+        })
+    } catch(error){
+        res.status(500).json({
+            success: false,
+            message: error.message
+        })
+    }
+}
+
+module.exports = {registerUser, loginUser, getusers}
