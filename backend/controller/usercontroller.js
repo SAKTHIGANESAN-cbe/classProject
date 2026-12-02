@@ -1,4 +1,5 @@
 
+const bcrypt = require("bcrypt");
 const User = require("../model/user")
 
 const loginUser = async(req,res)=>{
@@ -68,7 +69,7 @@ const registerUser = async(req,res)=>{
 
         const existinguser = await User.findOne({email})
         if(existinguser){
-            return res.status(409).json({
+            return res.status(409).json({  
                 success : false,
                 message: "user existssss",
                 data : email
@@ -97,8 +98,8 @@ const registerUser = async(req,res)=>{
 
     catch(error){
          if(error.code==="invalid passwrd "){
-            return res.status(400).json({
-                success:false,
+            return res.status(400).json({               //! check error code status 
+                success:false,             
                 message:"enter invalied "
             })
          }

@@ -26,7 +26,7 @@ const userSchema = new mongoose.Schema({
      },
 
      age: {
-          type:"Number",
+          type: Number,
           required:true
 
      }

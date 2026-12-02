@@ -14,16 +14,15 @@ function Register() {
     const  OnSubmit1 = async(data)=>{
        
       try{
-       console.log(data);
         //! to pass data from register to backend and to navigate => login page ...
     const response = await API.post("/api/users/register", data);
     if(response.data.success===true){
-        navigate("/login", console.log("success login..🥹🥹 "))
+        navigate("/login")
     }
        
       }
       catch(error){
-           console.log(error);
+           console.error(error);
       }
 
 

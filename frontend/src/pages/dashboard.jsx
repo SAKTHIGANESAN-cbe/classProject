@@ -1,6 +1,4 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
 import API from "../component/api";
 import user from "../../../backend/model/user";
 function Dashboard(){
@@ -27,7 +25,7 @@ const [userdata,setuserdata] = useState();
           
         const getdata = async () =>{
             try{
-                const response = await API.get("api/users/getusers")
+                const response = await API.get("api/get/getusers")
                 if(response.data.seccess ===true){
                     setUserdata(response.data.data)
                 }
@@ -41,19 +39,19 @@ const [userdata,setuserdata] = useState();
          
         }, []);
     return(
-       <div> 
-
-        
-        
-           
-       
-        <div>
+       <div>
+           {error && <p role="alert">{error}</p>}
            <table>
             <thead>
-
+                 <tr>
+                   <th>#</th>
+                   <th>Age</th>
+                   <th>ID</th>
+                   <th>Name</th>
+                 </tr>
             </thead>
               <tbody>
-             {userdata.map((user, index) => (
+                {users.map((user, index) => (
           <tr key={user._id ?? index}>
           <td>{index + 1}</td>
           <td>{user.age}</td>
@@ -61,33 +59,9 @@ const [userdata,setuserdata] = useState();
           <td>{user.name}</td>
           </tr>
             ))}                
-
-
               </tbody>
-
-
-
-
            </table>
-
-
-
-
-
-
-
-
-
-
-
-
         </div>
-       
-
-        </div>
-        
-
-
     );
 }
 export default Dashboard;
