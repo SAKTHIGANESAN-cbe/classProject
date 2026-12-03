@@ -137,10 +137,7 @@ const getusers = async(req,res) => {
             data: users
         })
     } catch(error){
-        res.status(500).json({
-            success: false,
-            message: error.message
-        })
+        next(error);
     }
 }
 

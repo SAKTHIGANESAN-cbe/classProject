@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken")
+const User = require("../model/user")
 
 const authMiddleware = (req, res, next) => {
     const authorization = req.headers.authorization
@@ -12,7 +13,7 @@ const authMiddleware = (req, res, next) => {
 
     try {
         req.user = jwt.verify(
-            authorization.slice(7),
+            authorization.slice(" ",[1]),
             process.env.JWT_SECRET
         )
         next()

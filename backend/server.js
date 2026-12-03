@@ -1,39 +1,29 @@
-const express = require("express")
-const cors = require("cors")
+const express=require("express")
+const cors=require("cors")
+const app=express()
+
 const connectDB = require("./config/db")
 const dotenv = require("dotenv")
 dotenv.config()
+connectDB()
 
-const app = express()
+const authRoutes = require("./routes/authRoutes")
+const userRoutes = require("./routes/userRoutes");
+
+
+const { errorMiddleware } = require("./midlleware/errorhandlingmiddleware")   // centrailed error handling middle ware
+app.use(errorMiddleware)
 
 app.use(cors())
 app.use(express.json())
+app.use("/api/users", userRoutes);
+app.use("/api/auth",authRoutes)
 
-const userRoutes = require("./routes/userRoutes")
-app.use("/api/users", userRoutes)
+app.get("/api/get", (req, res) => {
+res.send("Backend API is working successfully!");
+});
 
-app.get("/api/get",(req,res)=>{
-    res.status(200).json({
-        success : true,
-        message : "ok ok success"
-    })
-
-
-}) 
-
-const PORT = process.env.PORT || 5000
-
-if (require.main === module) {
-    connectDB()
-        .then(() => {
-            app.listen(PORT, () => {
-                console.log(`port is running on ${PORT}`)
-            })
-        })
-        .catch((error) => {
-            console.error("Database connection failed:", error.message)
-            process.exit(1)
-        })
-}
-
-module.exports = app
+app.listen(5001,()=>{
+    console.log("Server is running on server 5001")
+    console.log("success")
+})
