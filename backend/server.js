@@ -14,7 +14,31 @@ const userRoutes = require("./routes/userRoutes");
 const { errorMiddleware } = require("./midlleware/errorhandlingmiddleware")   // centrailed error handling middle ware
 app.use(errorMiddleware)
 
-app.use(cors())
+const allowedorigins =[
+    " http://localhost:5173"
+]
+
+
+const corsOptions = {
+    origin: function(origin,callback){
+        if(!origin){
+            return callback(null,true)
+        }
+        if(allowedorigins.includes(origin)){
+            callback(null,true);
+        }
+        else{
+            callback(new Error("not allowed by cors"))
+        }
+    },
+    methods : ["GET","POST","PUT","DELETE","PATCH"],
+    allowedorigins:["content Type","Auhtorization"]
+}
+
+
+
+
+app.use(cors(corsOptions))
 app.use(express.json())
 app.use("/api/users", userRoutes);
 app.use("/api/auth",authRoutes)
