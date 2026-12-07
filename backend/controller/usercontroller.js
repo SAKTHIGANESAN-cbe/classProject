@@ -141,4 +141,38 @@ const getusers = async(req,res) => {
     }
 }
 
-module.exports = {registerUser, loginUser, getusers}
+
+const updateuserprofile = async (req,res,next)=>{
+   try {
+    const {name,email,age} = req.body;
+
+    const update ={}
+    if(id===undefined){return res.status(400).json({
+        success : true,
+        message : "need to enter the id "
+
+    })}
+    if(name!==undefined)update.newname=name;
+    if(email!==undefined)update.newemail=email;
+    if(age!==undefined)update.newnage=age;
+
+if(Object.keys(update).length===0){
+    return res.status(400).json({
+        success : true,
+    message : "error validation "})
+
+  }
+  const updateuser = await User.findByIdAndUpdate(req.user.id, update, {
+                new: true,
+                runValidators: true
+            }).select("-password");
+ 
+  
+   }catch(error){
+    next(error)
+   }
+  
+
+}
+
+module.exports = {registerUser, loginUser, getusers, updateuserprofile}
