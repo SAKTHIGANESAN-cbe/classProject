@@ -12,6 +12,7 @@ const userRoutes = require("./routes/userRoutes");
 
 
 const { errorMiddleware } = require("./midlleware/errorhandlingmiddleware")   // centrailed error handling middle ware
+const { limiter } = require("./midlleware/ratelimitingmiddleware")
 app.use(errorMiddleware)
 
 const allowedorigins =[
@@ -37,11 +38,11 @@ const corsOptions = {
 
 
 
-
+app.use(limiter)
 app.use(cors(corsOptions))
 app.use(express.json())
-app.use("/api/users", userRoutes);
-app.use("/api/auth",authRoutes)
+app.use("/api/users", limiter,userRoutes);
+app.use("/api/auth",limiter,authRoutes)
 
 app.get("/api/get", (req, res) => {
 res.send("Backend API is working successfully!");
