@@ -1,4 +1,4 @@
-const reatelimit = require("express-fate-limit");
+const reatelimit = require("express-rate-limit");
 
 const limiter = reatelimit({
     windowsMS : 2*60*1000,
