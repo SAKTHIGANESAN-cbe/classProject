@@ -1,132 +1,13 @@
 const User = require("../model/user")
-const bcrypt = require("bcrypt")
-const jwt = require("jsonwebtoken")
-const dotenv = require("dotenv")
-dotenv.config()
 
-const registerUser = async(req, res) =>{
-    try{
-        const { name, email, password, age} = req.body
+const { PutObjectCommand } = require("@aws-sdk/client-s3");
+const crypto = require("crypto");
+const s3 = require("../config/s3");
 
-        if(!name || !email || !password || age === undefined){
-            return res.status(400).json({
-                success: false,
-                message: "all fields are required"
-            })
-        }
+const { GetObjectCommand } = require("@aws-sdk/client-s3");
 
-        const existinguser = await User.findOne({email})
-        if(existinguser){
-            return res.status(409).json({
-                success: false,
-                message: "user already exists",
-                data: email
-            })
-        }
+const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 
-        const hasedpassword = await bcrypt.hash(password, 10);
-        const data = new User({
-            name,
-            email,
-            password: hasedpassword,
-            age
-        })
-        await data.save()
-
-        res.status(201).json({
-            success: true,
-            message: "Data stored successfully",
-            data: {
-                id: data._id,
-                name: data.name,
-                email: data.email,
-                age: data.age
-            }
-        })
-
-    }catch(error){
-
-        if(error.name === "ValidationError"){
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            })
-        }
-
-        if(error.code === 11000){
-            return res.status(409).json({
-                success: false,
-                message: "Email already exists"
-            })
-        }
-
-        res.status(500).json({
-            success: false,
-            message: "Registraiton failed",
-            data: error.message
-        })
-    }
-}
-
-
-const loginUser = async(req,res) => {
-    try{
-        const {email, password} = req.body;
-        if (!email || !password) {
-            return res.status(400).json({
-                success: false,
-                message: "Email and password are required"
-            })
-        }
-        if (!process.env.JWT_SECRET) {
-            return res.status(500).json({
-                success: false,
-                message: "JWT_SECRET is not configured"
-            })
-        }
-    const user = await User.findOne({email})
-    if(!user){
-        return res.status(400).json({
-            success: false,
-            message: "no user id found"
-        })
-    }
-
-    const validpassword = await bcrypt.compare(
-        password, user.password
-    )
-
-    if(!validpassword){
-        return res.status(400).json({
-            success: false,
-            message: "password is wrong"
-        })
-    }
-   
-    const token = jwt.sign({id:user._id,
-        role:"user"
-    },
-process.env.JWT_SECRET,{
-    expiresIn:"1d"
-})
-    res.status(200).json({
-        success: true,
-        message: "login success",
-        token: token,
-        user: {
-            id: user._id,
-            name: user.name,
-            email: user.email,
-            age: user.age
-        }
-    })
-    } catch(error){
-        res.status(500).json({
-            success:false,
-            message: error
-        })
-    }
-}
 
 const getusers = async(req,res) => {
     try{
@@ -137,42 +18,174 @@ const getusers = async(req,res) => {
             data: users
         })
     } catch(error){
-        next(error);
+        res.status(500).json({
+            success: false,
+            message: error.message
+        })
+    }
+}
+
+const getuserbyId = async (req, res) =>{
+    try{
+        const userdata = await User.findById(req.user.id).select("-password");
+        
+        res.status(200).json({
+            success: true,
+            message: "data fetched successfully",
+            data: userdata
+        })
+    }catch(error){
+        res.status(500).json({
+            success:false,
+            message: error.message
+        })
+    }
+}
+
+const updateuserprofile = async(req,res,next) => {
+    try{
+        const {id, name, email, age} = req.body;
+
+        const update = {}
+        if(id===undefined) {
+            return res.status(400).json({
+                success: false,
+                message: "need id to update"
+            })
+        }
+        if(name!==undefined) update.name=name;
+        if(email!==undefined) update.email=email;
+        if(age!==undefined) update.age=age;
+
+        if(Object.keys(update).length===0){
+            return res.status(400).json({
+                success:false,
+                message: "No valid fileds provided for update || no new data to update"
+            })
+        }
+        console.log(update)
+        const updateduser = await User.findByIdAndUpdate(
+            id,
+            update,
+            {
+                new: true,
+                runValidators: true
+            }
+        ).select("-password")
+        if(!updateduser){
+            return res.status(404).json({
+                success: false,
+                message:"no user id found"
+            })
+        }
+        res.status(200).json({
+            success:true,
+            message: "data updated",
+            data: updateduser
+        })
+    }catch(error){
+        next(error)
     }
 }
 
 
-const updateuserprofile = async (req,res,next)=>{
-   try {
-    const {name,email,age} = req.body;
+const uploadProfilePhoto = async (req, res, next) => {
+  try {
+    // Check whether an image was uploaded
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: "Please upload an image"
+      });
+    }
 
-    const update ={}
-    if(id===undefined){return res.status(400).json({
-        success : true,
-        message : "need to enter the id "
+    // Generate a unique filename
+    const fileExtension = req.file.mimetype.split("/")[1];
+    const fileName = `profile-photos/${req.user.id}/${crypto.randomUUID()}.${fileExtension}`;
 
-    })}
-    if(name!==undefined)update.newname=name;
-    if(email!==undefined)update.newemail=email;
-    if(age!==undefined)update.newnage=age;
+    // Upload image to S3
+    const command = new PutObjectCommand({
+      Bucket: process.env.AWS_S3_BUCKET_NAME,
+      Key: fileName,
+      Body: req.file.buffer,
+      ContentType: req.file.mimetype
+    });
 
-if(Object.keys(update).length===0){
-    return res.status(400).json({
-        success : true,
-    message : "error validation "})
-
-  }
-  const updateuser = await User.findByIdAndUpdate(req.user.id, update, {
-                new: true,
-                runValidators: true
-            }).select("-password");
- 
-  
-   }catch(error){
-    next(error)
-   }
-  
-
+    await s3.send(command);
+    const updatedUser = await User.findByIdAndUpdate(
+        req.user.id,
+        {
+            profilePhotoKey: fileName
+        },
+        {
+            new: true
+        }
+    );
+    if (!updatedUser) {
+        return res.status(404).json({
+        success: false,
+        message: "User not found"
+    });
 }
+    return res.status(200).json({
+      success: true,
+      message: "Profile photo uploaded successfully",
+      imageKey: fileName
+    });
 
-module.exports = {registerUser, loginUser, getusers, updateuserprofile}
+  } catch (error) {
+    console.error("Profile photo upload error:", error);
+
+   next(error)
+  }
+};
+
+
+const getProfilePhoto = async (req, res) => {
+  try {
+    // Find the authenticated user's document
+    const user = await User.findById(req.user.id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found"
+      });
+    }
+
+    // Check whether the user has uploaded a photo
+    if (!user.profilePhotoKey) {
+      return res.status(404).json({
+        success: false,
+        message: "Profile photo not found"
+      });
+    }
+
+    // Create a command to retrieve the S3 object
+    const command = new GetObjectCommand({
+      Bucket: process.env.AWS_S3_BUCKET_NAME,
+      Key: user.profilePhotoKey
+    });
+
+    // Generate a temporary URL valid for one hour
+    const imageUrl = await getSignedUrl(s3, command, {
+      expiresIn: 3600
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile photo retrieved successfully",
+      imageUrl
+    });
+
+  } catch (error) {
+    console.error("Profile photo retrieval error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve profile photo"
+    });
+  }
+};
+
+module.exports = {getusers, getuserbyId, updateuserprofile, uploadProfilePhoto, getProfilePhoto}

@@ -13,7 +13,7 @@ const authMiddleware = (req, res, next) => {
 
     try {
         req.user = jwt.verify(
-            authorization.slice(" ",[1]),
+            authorization.slice(7),
             process.env.JWT_SECRET
         )
         next()

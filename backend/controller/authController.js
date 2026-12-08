@@ -1,19 +1,19 @@
-const User = require("../models/user")
+const User = require("../model/user")
 const bcrypt = require("bcrypt")
 const jwt = require("jsonwebtoken")
 const dotenv = require("dotenv")
 dotenv.config()
 
-const registerUser = async(req, res) =>{
+const registerUser = async(req, res, next) =>{
     try{
         const { name, email, password, age} = req.body
 
-        // if(!name || !email || !password || !age){
-        //     return res.status(400).json({
-        //         success: false,
-        //         message: "all fields are required"
-        //     })
-        // }
+        if(!name || !email || !password || age === undefined){
+            return res.status(400).json({
+                success: false,
+                message: "All fields are required"
+            })
+        }
 
         const existinguser = await User.findOne({email})
         console.log(existinguser)
@@ -44,7 +44,7 @@ const registerUser = async(req, res) =>{
 
     }catch(error){
 
-        if(error.message === "validationError"){
+        if(error.name === "ValidationError"){
             return res.status(400).json({
                 success: false,
                 message: error.message
@@ -63,7 +63,7 @@ const registerUser = async(req, res) =>{
 }
 
 
-const loginUser = async(req,res) => {
+const loginUser = async(req,res,next) => {
     try{
         const {email, password} = req.body;
     const user = await User.findOne({email})
