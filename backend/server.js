@@ -20,6 +20,7 @@ const app = express()
 
 const allowedorigins = [
     "http://localhost:5173",
+    ""
 
 ]
 
