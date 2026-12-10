@@ -1,4 +1,5 @@
 import { useState } from "react";
+import API from "../component/api";
 
 function Task() {
 
@@ -17,7 +18,7 @@ function Task() {
     const handlesubmit=async(e)=> {
         e.preventDefault();
         try{
-            const response =  await API.post("/api/task",taskdata);
+            const response =  await API.post("/api/tasks", taskData);
             if(response.data.success){
                 alert(" task addded success fully ! ")
                 setTaskData({
@@ -26,7 +27,7 @@ function Task() {
                 });
             }
         }catch(error){
-        console.log(error.response.data || error.message );
+            console.error(error.response?.data || error.message);
 
     }
     }
@@ -40,7 +41,7 @@ function Task() {
                     <input type="text" placeholder="enter title " required value = { taskData.title } name= "title" onChange={handlechange} />
                     <input type="text" placeholder="enter task  " required value = { taskData.task }  name="task" onChange={handlechange} />
   
-  <button type="submit "> add task </button>
+  <button type="submit"> add task </button>
                 </form>
                </div>
 

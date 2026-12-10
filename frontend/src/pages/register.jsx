@@ -3,9 +3,11 @@ import { registerschema } from "../component/FormSchema/registerscheme";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import API from "../component/api";
+import { useState } from "react";
 
 function Register() {
      const navigate = useNavigate();
+     const [submitError, setSubmitError] = useState("");
      const {register,handleSubmit,formState:{errors}} = useForm({
      resolver :zodResolver(registerschema)
 
@@ -14,6 +16,7 @@ function Register() {
     const  OnSubmit1 = async(data)=>{
        
       try{
+        setSubmitError("");
         //! to pass data from register to backend and to navigate => login page ...
  
         const response = await API.post("/api/auth/register", data);
@@ -23,6 +26,10 @@ function Register() {
        
       }
       catch(error){
+           setSubmitError(
+               error.response?.data?.message ||
+               (error.code === "ERR_NETWORK" ? "Cannot reach the backend server. Make sure it is running on port 5000." : "Registration failed.")
+           )
            console.error(error);
       }
 
@@ -40,6 +47,7 @@ function Register() {
       
      <form onSubmit={handleSubmit(OnSubmit1)} className="w-full max-w-md bg-blue-900 text-white p-5 rounded-xl shadow-md flex flex-col gap-2" >
         <h1 className="text-lg font-semibold text-center mb-1" > REGISTRATION  PAGE</h1>
+        {submitError && <p role="alert" className="text-red-200">{submitError}</p>}
 
      <input type="text" placeholder="enter you name " required className="w-full px-3 py-1.5 text-sm text-slate-900 placeholder-slate-400 bg-white rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-400" {...register("name")}/>
      <p>{errors.name?.message}</p>

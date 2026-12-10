@@ -1,11 +1,11 @@
 const task = require("../model/task");
 const User = require("../model/user");
 
-const createtask = async (req,res) => {
+const createtask = async (req,res,next) => {
     try{
        
         const {title,task } = req.body;
-        const user = await User.findById("admin")
+        const user = await User.findById(req.user.id)
         if(!user || user.role !== "admin"){
          return res.status(400).json({
             success : false,
@@ -20,7 +20,7 @@ const createtask = async (req,res) => {
         res.status(201).json({
             success: true,
             message : " task aggisned succesd fully ",
-            data: task
+            data: taskAssigned
         })
 
 

@@ -4,6 +4,6 @@ const router = express.Router();
 const {createtask } = require("../controller/taskController");
 const authMiddleware = require("../midlleware/authmiddleware");
 
-router.post("/task",authMiddleware,createtask);
+router.post("/", authMiddleware, createtask);
 
 module.exports = router;

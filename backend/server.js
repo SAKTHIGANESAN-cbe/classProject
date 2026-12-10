@@ -5,10 +5,6 @@ const cors = require("cors")
 const connectDB = require("./config/db")
 const dotenv = require("dotenv")
 dotenv.config()
-connectDB().catch((error) => {
-    console.error("Failed to connect to MongoDB:", error.message)
-    process.exit(1)
-})
 
 const authRoutes = require("./routes/authRoutes")
 const userRoutes = require("./routes/userRoutes")
@@ -46,8 +42,19 @@ app.use(express.json())
 app.use(limiter)
 app.use("/api/auth",limiter, authRoutes);
 app.use("/api/users",limiter, userRoutes);
-app.use("api/tasks",taskRoutes)
+app.use("/api/tasks", taskRoutes)
 app.use(errorMiddleware)
-app.listen(5000,()=>{
-    console.log("Server is running on port 5000")
-})
+
+const startServer = async () => {
+    try {
+        await connectDB()
+        app.listen(5000, () => {
+            console.log("Server is running on port 5000")
+        })
+    } catch (error) {
+        console.error("Failed to connect to MongoDB:", error.message)
+        process.exit(1)
+    }
+}
+
+startServer()
