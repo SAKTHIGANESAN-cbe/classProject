@@ -13,6 +13,7 @@ connectDB().catch((error) => {
 const authRoutes = require("./routes/authRoutes")
 const userRoutes = require("./routes/userRoutes")
 
+const taskRoutes = require("./routes/taskRoutes")
 const { errorMiddleware } = require("./midlleware/errorhandlingmiddleware")
 const { limiter } = require("./midlleware/ratelimitingmiddleware")
 const app = express()
@@ -43,8 +44,9 @@ app.use(express.json())
 
 
 app.use(limiter)
-app.use("/api/auth", authRoutes);
+app.use("/api/auth",limiter, authRoutes);
 app.use("/api/users",limiter, userRoutes);
+app.use("api/tasks",taskRoutes)
 app.use(errorMiddleware)
 app.listen(5000,()=>{
     console.log("Server is running on port 5000")

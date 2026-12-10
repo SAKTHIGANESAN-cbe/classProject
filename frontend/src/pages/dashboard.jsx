@@ -15,7 +15,7 @@ function Dashboard(){
                     setUsers(response.data.data)
                 }
             } catch (requestError) {
-                setError(requestError.response?.data?.message || "Unable to fetch users")
+                setError(requestError.response.data.message || "Unable to fetch users")
             }
         };
         getdata();

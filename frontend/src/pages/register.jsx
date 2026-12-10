@@ -15,7 +15,8 @@ function Register() {
        
       try{
         //! to pass data from register to backend and to navigate => login page ...
-    const response = await API.post("/api/auth/register", data);
+ 
+        const response = await API.post("/api/auth/register", data);
     if(response.data.success===true){
         navigate("/login")
     }

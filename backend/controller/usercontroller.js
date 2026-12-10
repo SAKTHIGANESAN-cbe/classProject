@@ -100,7 +100,7 @@ const uploadProfilePhoto = async (req, res, next) => {
     }
 
     // Generate a unique filename
-    const fileExtension = req.file.mimetype.split("/")[1];
+    const fileExtension = req.file.mimetype.split("/")[1]; 
     const fileName = `profile-photos/${req.user.id}/${crypto.randomUUID()}.${fileExtension}`;
 
     // Upload image to S3

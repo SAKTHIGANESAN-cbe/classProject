@@ -11,7 +11,7 @@ const testConnection = async () => {
         Body: "AWS S3 connection successful"
       })
     );
-    console.log("S3 connection successful!");
+    console.log("S3 connection successful!");6
     await s3.send(
       new DeleteObjectCommand({
         Bucket: process.env.AWS_S3_BUCKET_NAME,

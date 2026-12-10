@@ -11,5 +11,5 @@ API.interceptors.request.use((config) => {
     }
     return config
 })
-
+export const createtask = (data) => API.post("/task",data)
  export default API;
