@@ -17,7 +17,7 @@ const app = express()
 
 const allowedorigins = [
     "http://localhost:5173",
-    "class-project-amber.vercel.app"
+    "https://class-project-amber.vercel.app"
 
 ]
 
@@ -42,7 +42,7 @@ app.use(express.json())
 app.use(limiter)
 app.use("/api/auth",limiter, authRoutes);
 app.use("/api/users",limiter, userRoutes);
-app.use("/api/tasks", taskRoutes)
+app.use("/api/tasks", limiter, taskRoutes)
 app.use(errorMiddleware)
 
 const startServer = async () => {

@@ -8,12 +8,15 @@ const taskSchema = new mongoose.Schema({
 
          
     },
-    task: {
+    description : {
         type :String,
         required:true,
-        
-        
-    }
+        },
+        assignedBy :{
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            required:true
+        }
 })
 
 module.exports = mongoose.model("Task", taskSchema);

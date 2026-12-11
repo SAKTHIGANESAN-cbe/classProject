@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "nodemon server.js",
     "start": "node server.js",
-    "build": "node --check server.js && node --check controller/usercontroller.js && node --check routes/userRoutes.js",
+    "build": "node --check server.js && node --check controller/usercontroller.js && node --check controller/taskController.js && node --check routes/userRoutes.js && node --check routes/taskRoutes.js",
     "test": "node --test"
   },
   "keywords": [],
